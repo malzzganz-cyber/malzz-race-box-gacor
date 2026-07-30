@@ -1,0 +1,1169 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <meta name="theme-color" content="#3B82F6" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Race Box" />
+    <meta name="description" content="GPS Performance Tracker untuk motor" />
+    <title>Malzz Race Box</title>
+    <link rel="manifest" href="manifest.json" />
+    <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icons/icon-192.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- ═══════════════════════════════════════════ SPLASH SCREEN -->
+    <div id="splash-screen">
+      <div class="splash-content">
+        <div class="splash-logo">
+          <svg
+            width="80"
+            height="80"
+            viewBox="0 0 512 512"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <defs>
+              <linearGradient
+                id="splashGrad"
+                x1="0%"
+                y1="0%"
+                x2="100%"
+                y2="100%"
+              >
+                <stop offset="0%" style="stop-color: #3b82f6" />
+                <stop offset="100%" style="stop-color: #1d4ed8" />
+              </linearGradient>
+            </defs>
+            <rect width="512" height="512" rx="100" fill="url(#splashGrad)" />
+            <path
+              d="M 118 330 A 150 150 0 1 1 394 330"
+              fill="none"
+              stroke="rgba(255,255,255,0.25)"
+              stroke-width="30"
+              stroke-linecap="round"
+            />
+            <path
+              id="splashArc"
+              d="M 118 330 A 150 150 0 0 1 256 90"
+              fill="none"
+              stroke="white"
+              stroke-width="30"
+              stroke-linecap="round"
+              stroke-dasharray="400"
+              stroke-dashoffset="400"
+            />
+            <line
+              x1="256"
+              y1="240"
+              x2="340"
+              y2="140"
+              stroke="#FCD34D"
+              stroke-width="12"
+              stroke-linecap="round"
+            />
+            <circle cx="256" cy="240" r="18" fill="white" />
+          </svg>
+        </div>
+        <h1 class="splash-title">MALZZ</h1>
+        <h2 class="splash-subtitle">RACE BOX</h2>
+        <p class="splash-tagline">GPS Performance Tracker</p>
+        <div class="splash-loader">
+          <div class="splash-loader-bar"></div>
+        </div>
+        <p class="splash-version">v1.0.0</p>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ PERMISSION POPUP -->
+    <div id="gps-popup" class="popup-overlay hidden">
+      <div class="popup-card">
+        <div class="popup-icon">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="40"
+            height="40"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="#3B82F6"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="12" cy="12" r="10" />
+            <circle cx="12" cy="12" r="3" />
+            <line x1="12" y1="2" x2="12" y2="5" />
+            <line x1="12" y1="19" x2="12" y2="22" />
+            <line x1="2" y1="12" x2="5" y2="12" />
+            <line x1="19" y1="12" x2="22" y2="12" />
+          </svg>
+        </div>
+        <h3>Akses GPS Diperlukan</h3>
+        <p>
+          Malzz Race Box membutuhkan akses lokasi GPS agar dapat menghitung
+          performa kendaraan secara akurat.
+        </p>
+        <button class="btn-primary" id="btn-allow-gps">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="12" cy="12" r="10" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+          Izinkan Lokasi
+        </button>
+        <button class="btn-ghost" id="btn-deny-gps">Nanti Saja</button>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ GPS DENIED -->
+    <div id="gps-denied" class="popup-overlay hidden">
+      <div class="popup-card">
+        <div class="popup-icon error">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="40"
+            height="40"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="#EF4444"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path
+              d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"
+            />
+            <line x1="12" y1="9" x2="12" y2="13" />
+            <line x1="12" y1="17" x2="12.01" y2="17" />
+          </svg>
+        </div>
+        <h3>GPS Tidak Diizinkan</h3>
+        <p>Untuk mengaktifkan GPS, ikuti langkah berikut:</p>
+        <ol class="gps-steps">
+          <li>Buka <strong>Pengaturan</strong> browser Anda</li>
+          <li>Pilih <strong>Privasi & Keamanan</strong></li>
+          <li>Klik <strong>Izin Situs</strong> → <strong>Lokasi</strong></li>
+          <li>Temukan situs ini dan ubah ke <strong>Izinkan</strong></li>
+          <li>Refresh halaman ini</li>
+        </ol>
+        <button class="btn-primary" onclick="location.reload()">
+          Coba Lagi
+        </button>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ INSTALL BANNER -->
+    <div id="install-banner" class="install-banner hidden">
+      <div class="install-banner-content">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="#3B82F6"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="7 10 12 15 17 10" />
+          <line x1="12" y1="15" x2="12" y2="3" />
+        </svg>
+        <span>Pasang Race Box di homescreen</span>
+      </div>
+      <div class="install-banner-actions">
+        <button id="btn-install">Pasang</button>
+        <button id="btn-install-close">✕</button>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ MAIN APP -->
+    <div id="app" class="hidden">
+      <!-- ─── PAGE: DASHBOARD ─── -->
+      <section id="page-home" class="page active">
+        <div class="page-header">
+          <div class="page-header-left">
+            <div id="gps-status-dot" class="status-dot green"></div>
+            <span id="gps-status-text" class="status-text">GPS Aktif</span>
+          </div>
+          <div class="page-header-center">
+            <span id="live-time" class="live-time">00:00:00</span>
+          </div>
+          <div class="page-header-right">
+            <span id="live-date" class="live-date">—</span>
+          </div>
+        </div>
+
+        <!-- Speedometer -->
+        <div class="speedometer-wrapper">
+          <div class="speedometer-container">
+            <svg
+              class="speedo-svg"
+              viewBox="0 0 300 200"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <!-- Background arc -->
+              <path
+                d="M 30 180 A 120 120 0 1 1 270 180"
+                fill="none"
+                stroke="#E5E7EB"
+                stroke-width="18"
+                stroke-linecap="round"
+              />
+              <!-- Speed arc (dynamic) -->
+              <path
+                id="speedo-arc"
+                d="M 30 180 A 120 120 0 0 1 30 180"
+                fill="none"
+                stroke="#3B82F6"
+                stroke-width="18"
+                stroke-linecap="round"
+                style="transition: all 0.2s ease"
+              />
+              <!-- Tick marks -->
+              <g id="speedo-ticks"></g>
+              <!-- Center value -->
+              <text
+                id="speedo-speed"
+                x="150"
+                y="155"
+                text-anchor="middle"
+                font-family="Inter, sans-serif"
+                font-size="56"
+                font-weight="800"
+                fill="#111827"
+              >
+                0
+              </text>
+              <text
+                x="150"
+                y="178"
+                text-anchor="middle"
+                font-family="Inter, sans-serif"
+                font-size="14"
+                font-weight="500"
+                fill="#6B7280"
+                id="speedo-unit"
+              >
+                KM/H
+              </text>
+              <!-- Compass direction -->
+              <text
+                id="speedo-heading"
+                x="150"
+                y="60"
+                text-anchor="middle"
+                font-family="Inter, sans-serif"
+                font-size="13"
+                font-weight="600"
+                fill="#9CA3AF"
+              >
+                N
+              </text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span class="stat-label">Top Speed</span>
+            <span class="stat-value" id="stat-topspeed">0</span>
+            <span class="stat-unit" id="stat-topspeed-unit">km/h</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Avg Speed</span>
+            <span class="stat-value" id="stat-avgspeed">0</span>
+            <span class="stat-unit" id="stat-avgspeed-unit">km/h</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Akselerasi</span>
+            <span class="stat-value" id="stat-accel">0.0</span>
+            <span class="stat-unit">m/s²</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">G-Force</span>
+            <span class="stat-value" id="stat-gforce">0.00</span>
+            <span class="stat-unit">g</span>
+          </div>
+        </div>
+
+        <!-- GPS Info Card -->
+        <div class="info-card">
+          <div class="info-card-title">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#3B82F6"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+            Info GPS
+          </div>
+          <div class="info-grid">
+            <div class="info-item">
+              <span class="info-label">Latitude</span>
+              <span class="info-value" id="info-lat">—</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Longitude</span>
+              <span class="info-value" id="info-lon">—</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Altitude</span>
+              <span class="info-value" id="info-alt">—</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Akurasi</span>
+              <span class="info-value" id="info-accuracy">—</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Heading</span>
+              <span class="info-value" id="info-heading">—</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Signal</span>
+              <span class="info-value" id="info-signal">—</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sensor Card -->
+        <div class="info-card" id="sensor-card">
+          <div class="info-card-title">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#3B82F6"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M12 2L2 7l10 5 10-5-10-5z" />
+              <path d="M2 17l10 5 10-5M2 12l10 5 10-5" />
+            </svg>
+            Sensor Gerak
+          </div>
+          <div id="sensor-content">
+            <div class="info-grid">
+              <div class="info-item">
+                <span class="info-label">Lean Angle</span>
+                <span class="info-value" id="sensor-lean">—</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">Pitch</span>
+                <span class="info-value" id="sensor-pitch">—</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">Roll</span>
+                <span class="info-value" id="sensor-roll">—</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">Yaw</span>
+                <span class="info-value" id="sensor-yaw">—</span>
+              </div>
+            </div>
+          </div>
+          <p id="sensor-unsupported" class="sensor-unsupported hidden">
+            Tidak didukung pada perangkat ini.
+          </p>
+        </div>
+
+        <div style="height: 90px"></div>
+      </section>
+
+      <!-- ─── PAGE: TRACK RECORDER ─── -->
+      <section id="page-track" class="page">
+        <div class="page-header">
+          <h2 class="page-title">Track Recorder</h2>
+          <div id="track-status-badge" class="badge badge-gray">
+            Tidak Aktif
+          </div>
+        </div>
+
+        <div class="track-controls">
+          <button id="btn-track-start" class="btn-primary btn-lg">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+            >
+              <circle cx="12" cy="12" r="10" />
+            </svg>
+            Mulai Rekam
+          </button>
+          <button id="btn-track-stop" class="btn-danger btn-lg hidden">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+            >
+              <rect x="3" y="3" width="18" height="18" rx="2" />
+            </svg>
+            Stop Rekam
+          </button>
+          <button id="btn-track-reset" class="btn-outline btn-lg">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+              <path d="M3 3v5h5" />
+            </svg>
+            Reset
+          </button>
+        </div>
+
+        <div id="map-container" class="map-container">
+          <div id="track-map" class="map"></div>
+          <button id="btn-center-map" class="map-fab" title="Center lokasi">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <circle cx="12" cy="12" r="3" />
+              <line x1="12" y1="2" x2="12" y2="5" />
+              <line x1="12" y1="19" x2="12" y2="22" />
+              <line x1="2" y1="12" x2="5" y2="12" />
+              <line x1="19" y1="12" x2="22" y2="12" />
+            </svg>
+          </button>
+          <button
+            id="btn-auto-follow"
+            class="map-fab map-fab-2 active"
+            title="Auto follow"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <polygon points="3 11 22 2 13 21 11 13 3 11" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="track-stats-grid">
+          <div class="stat-card">
+            <span class="stat-label">Total Jarak</span>
+            <span class="stat-value" id="track-distance">0.00</span>
+            <span class="stat-unit">km</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Moving Time</span>
+            <span class="stat-value" id="track-moving-time">00:00</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Stopped Time</span>
+            <span class="stat-value" id="track-stopped-time">00:00</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Avg Speed</span>
+            <span class="stat-value" id="track-avg-speed">0</span>
+            <span class="stat-unit" id="track-avg-unit">km/h</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Max Speed</span>
+            <span class="stat-value" id="track-max-speed">0</span>
+            <span class="stat-unit" id="track-max-unit">km/h</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Waypoints</span>
+            <span class="stat-value" id="track-waypoints">0</span>
+          </div>
+        </div>
+
+        <div style="height: 90px"></div>
+      </section>
+
+      <!-- ─── PAGE: PERFORMANCE TEST ─── -->
+      <section id="page-performance" class="page">
+        <div class="page-header">
+          <h2 class="page-title">Performance Test</h2>
+          <div id="perf-status-badge" class="badge badge-gray">Siap</div>
+        </div>
+
+        <div class="perf-controls">
+          <button id="btn-perf-start" class="btn-primary btn-lg btn-full">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <polygon points="5 3 19 12 5 21 5 3" />
+            </svg>
+            START TEST
+          </button>
+          <button id="btn-perf-stop" class="btn-danger btn-lg btn-full hidden">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <rect x="3" y="3" width="18" height="18" rx="2" />
+            </svg>
+            STOP TEST
+          </button>
+        </div>
+
+        <!-- Launch Control -->
+        <div class="launch-control-card" id="launch-control-card">
+          <div class="lc-indicator" id="lc-indicator">
+            <div class="lc-light lc-red" id="lc-light-1"></div>
+            <div class="lc-light lc-red" id="lc-light-2"></div>
+            <div class="lc-light lc-red" id="lc-light-3"></div>
+            <div class="lc-light lc-red" id="lc-light-4"></div>
+            <div class="lc-light lc-red" id="lc-light-5"></div>
+          </div>
+          <span class="lc-label" id="lc-label">Launch Control</span>
+          <span class="reaction-badge hidden" id="reaction-badge"
+            >RT: — ms</span
+          >
+        </div>
+
+        <!-- Acceleration Tests -->
+        <div class="perf-section-title">Akselerasi</div>
+        <div class="perf-grid">
+          <div class="perf-card" id="perf-0-30">
+            <span class="perf-name">0 → 30</span>
+            <span class="perf-unit">km/h</span>
+            <span class="perf-time" id="perf-0-30-time">—</span>
+            <div class="perf-bar">
+              <div class="perf-bar-fill" id="perf-0-30-bar"></div>
+            </div>
+          </div>
+          <div class="perf-card" id="perf-0-40">
+            <span class="perf-name">0 → 40</span>
+            <span class="perf-unit">km/h</span>
+            <span class="perf-time" id="perf-0-40-time">—</span>
+            <div class="perf-bar">
+              <div class="perf-bar-fill" id="perf-0-40-bar"></div>
+            </div>
+          </div>
+          <div class="perf-card" id="perf-0-60">
+            <span class="perf-name">0 → 60</span>
+            <span class="perf-unit">km/h</span>
+            <span class="perf-time" id="perf-0-60-time">—</span>
+            <div class="perf-bar">
+              <div class="perf-bar-fill" id="perf-0-60-bar"></div>
+            </div>
+          </div>
+          <div class="perf-card" id="perf-0-80">
+            <span class="perf-name">0 → 80</span>
+            <span class="perf-unit">km/h</span>
+            <span class="perf-time" id="perf-0-80-time">—</span>
+            <div class="perf-bar">
+              <div class="perf-bar-fill" id="perf-0-80-bar"></div>
+            </div>
+          </div>
+          <div class="perf-card" id="perf-0-100">
+            <span class="perf-name">0 → 100</span>
+            <span class="perf-unit">km/h</span>
+            <span class="perf-time" id="perf-0-100-time">—</span>
+            <div class="perf-bar">
+              <div class="perf-bar-fill" id="perf-0-100-bar"></div>
+            </div>
+          </div>
+          <div class="perf-card" id="perf-60-100">
+            <span class="perf-name">60 → 100</span>
+            <span class="perf-unit">km/h</span>
+            <span class="perf-time" id="perf-60-100-time">—</span>
+            <div class="perf-bar">
+              <div class="perf-bar-fill" id="perf-60-100-bar"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="perf-section-title">Deselerasi & Jarak</div>
+        <div class="perf-grid">
+          <div class="perf-card" id="perf-100-0">
+            <span class="perf-name">100 → 0</span>
+            <span class="perf-unit">km/h</span>
+            <span class="perf-time" id="perf-100-0-time">—</span>
+            <div class="perf-bar">
+              <div class="perf-bar-fill perf-bar-red" id="perf-100-0-bar"></div>
+            </div>
+          </div>
+          <div class="perf-card" id="perf-0-200">
+            <span class="perf-name">0 → 200m</span>
+            <span class="perf-unit">meter</span>
+            <span class="perf-time" id="perf-0-200-time">—</span>
+            <div class="perf-bar">
+              <div
+                class="perf-bar-fill perf-bar-green"
+                id="perf-0-200-bar"
+              ></div>
+            </div>
+          </div>
+          <div class="perf-card" id="perf-0-400">
+            <span class="perf-name">0 → 400m</span>
+            <span class="perf-unit">meter</span>
+            <span class="perf-time" id="perf-0-400-time">—</span>
+            <div class="perf-bar">
+              <div
+                class="perf-bar-fill perf-bar-green"
+                id="perf-0-400-bar"
+              ></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="perf-section-title">Statistik Test</div>
+        <div class="perf-stats-grid">
+          <div class="stat-card">
+            <span class="stat-label">Top Speed</span>
+            <span class="stat-value" id="perf-topspeed">0</span>
+            <span class="stat-unit" id="perf-topspeed-unit">km/h</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Avg Speed</span>
+            <span class="stat-value" id="perf-avgspeed">0</span>
+            <span class="stat-unit" id="perf-avgspeed-unit">km/h</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Best Accel</span>
+            <span class="stat-value" id="perf-bestaccel">0.0</span>
+            <span class="stat-unit">m/s²</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Best Decel</span>
+            <span class="stat-value" id="perf-bestdecel">0.0</span>
+            <span class="stat-unit">m/s²</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Reaction Time</span>
+            <span class="stat-value" id="perf-reaction">—</span>
+            <span class="stat-unit">ms</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">G-Force Max</span>
+            <span class="stat-value" id="perf-gforce">0.00</span>
+            <span class="stat-unit">g</span>
+          </div>
+        </div>
+
+        <!-- Graphs -->
+        <div class="perf-section-title">Grafik Realtime</div>
+        <div class="chart-card">
+          <div class="chart-label">Kecepatan vs Waktu</div>
+          <canvas id="chart-speed" height="160"></canvas>
+        </div>
+        <div class="chart-card">
+          <div class="chart-label">Akselerasi vs Waktu</div>
+          <canvas id="chart-accel" height="120"></canvas>
+        </div>
+        <div class="chart-card">
+          <div class="chart-label">Jarak vs Waktu</div>
+          <canvas id="chart-dist" height="120"></canvas>
+        </div>
+
+        <div class="perf-actions">
+          <button class="btn-outline" id="btn-perf-export-png">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+              <circle cx="8.5" cy="8.5" r="1.5" />
+              <polyline points="21 15 16 10 5 21" />
+            </svg>
+            Export PNG
+          </button>
+          <button class="btn-outline" id="btn-perf-share">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="18" cy="5" r="3" />
+              <circle cx="6" cy="12" r="3" />
+              <circle cx="18" cy="19" r="3" />
+              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+              <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+            </svg>
+            Share
+          </button>
+          <button class="btn-outline" id="btn-perf-save">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"
+              />
+              <polyline points="17 21 17 13 7 13 7 21" />
+              <polyline points="7 3 7 8 15 8" />
+            </svg>
+            Simpan
+          </button>
+        </div>
+
+        <div style="height: 90px"></div>
+      </section>
+
+      <!-- ─── PAGE: HISTORY ─── -->
+      <section id="page-history" class="page">
+        <div class="page-header">
+          <h2 class="page-title">History</h2>
+          <div class="page-header-actions">
+            <button class="btn-icon" id="btn-import-json" title="Import JSON">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+              </svg>
+            </button>
+            <input
+              type="file"
+              id="import-file-input"
+              accept=".json"
+              class="hidden"
+            />
+          </div>
+        </div>
+
+        <div id="history-empty" class="empty-state">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="48"
+            height="48"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="#D1D5DB"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+            <line x1="3" y1="9" x2="21" y2="9" />
+            <line x1="9" y1="21" x2="9" y2="9" />
+          </svg>
+          <p>Belum ada riwayat test</p>
+          <span>Jalankan Performance Test untuk menyimpan hasil</span>
+        </div>
+
+        <div id="history-list"></div>
+
+        <div style="height: 90px"></div>
+      </section>
+
+      <!-- ─── PAGE: SETTINGS ─── -->
+      <section id="page-settings" class="page">
+        <div class="page-header">
+          <h2 class="page-title">Pengaturan</h2>
+        </div>
+
+        <div class="settings-section">
+          <div class="settings-section-title">Tampilan</div>
+          <div class="settings-item">
+            <div class="settings-item-info">
+              <span class="settings-item-label">Tema</span>
+              <span class="settings-item-desc"
+                >Saat ini hanya Light tersedia</span
+              >
+            </div>
+            <div class="settings-toggle-group">
+              <button class="toggle-btn active" id="theme-light">Light</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <div class="settings-section-title">Satuan</div>
+          <div class="settings-item">
+            <div class="settings-item-info">
+              <span class="settings-item-label">Satuan Kecepatan</span>
+              <span class="settings-item-desc">KM/H atau MPH</span>
+            </div>
+            <div class="settings-toggle-group">
+              <button class="toggle-btn active" id="unit-kmh">KM/H</button>
+              <button class="toggle-btn" id="unit-mph">MPH</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <div class="settings-section-title">GPS & Sensor</div>
+          <div class="settings-item">
+            <div class="settings-item-info">
+              <span class="settings-item-label">Status GPS</span>
+              <span class="settings-item-desc" id="settings-gps-status"
+                >Menunggu...</span
+              >
+            </div>
+            <div class="settings-badge" id="settings-gps-badge">—</div>
+          </div>
+          <div class="settings-item">
+            <div class="settings-item-info">
+              <span class="settings-item-label">Sensor Gerak</span>
+              <span class="settings-item-desc" id="settings-sensor-status"
+                >Mendeteksi...</span
+              >
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <div class="settings-section-title">Data</div>
+          <div
+            class="settings-item settings-item-action"
+            id="btn-clear-history"
+          >
+            <div class="settings-item-info">
+              <span class="settings-item-label">Hapus History</span>
+              <span class="settings-item-desc">Hapus semua riwayat test</span>
+            </div>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#EF4444"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <polyline points="3 6 5 6 21 6" />
+              <path
+                d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"
+              />
+            </svg>
+          </div>
+          <div class="settings-item settings-item-action" id="btn-reset-all">
+            <div class="settings-item-info">
+              <span class="settings-item-label">Reset Semua Data</span>
+              <span class="settings-item-desc">Hapus semua data aplikasi</span>
+            </div>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#EF4444"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+              <path d="M3 3v5h5" />
+            </svg>
+          </div>
+          <div
+            class="settings-item settings-item-action"
+            id="btn-export-backup"
+          >
+            <div class="settings-item-info">
+              <span class="settings-item-label">Export Backup</span>
+              <span class="settings-item-desc">Download semua data JSON</span>
+            </div>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#3B82F6"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <div class="settings-section-title">Tentang Aplikasi</div>
+          <div class="about-card">
+            <div class="about-logo">
+              <svg
+                width="48"
+                height="48"
+                viewBox="0 0 512 512"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <defs>
+                  <linearGradient
+                    id="aboutGrad"
+                    x1="0%"
+                    y1="0%"
+                    x2="100%"
+                    y2="100%"
+                  >
+                    <stop offset="0%" style="stop-color: #3b82f6" />
+                    <stop offset="100%" style="stop-color: #1d4ed8" />
+                  </linearGradient>
+                </defs>
+                <rect
+                  width="512"
+                  height="512"
+                  rx="100"
+                  fill="url(#aboutGrad)"
+                />
+                <path
+                  d="M 118 330 A 150 150 0 1 1 394 330"
+                  fill="none"
+                  stroke="rgba(255,255,255,0.3)"
+                  stroke-width="30"
+                  stroke-linecap="round"
+                />
+                <path
+                  d="M 118 330 A 150 150 0 0 1 320 105"
+                  fill="none"
+                  stroke="white"
+                  stroke-width="30"
+                  stroke-linecap="round"
+                />
+                <circle cx="256" cy="240" r="18" fill="white" />
+              </svg>
+            </div>
+            <div class="about-info">
+              <div class="about-name">Malzz Race Box</div>
+              <div class="about-version">Version 1.0.0</div>
+              <div class="about-desc">GPS Performance Tracker untuk motor</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-copyright">
+          <p>© 2026 Malzz Race Box</p>
+          <p>Created with ❤️ by Malzz</p>
+        </div>
+
+        <div style="height: 90px"></div>
+      </section>
+
+      <!-- ─── BOTTOM NAVIGATION ─── -->
+      <nav class="bottom-nav">
+        <button class="nav-item active" data-page="home">
+          <svg
+            class="nav-icon"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="12" cy="12" r="10" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+          <span>Home</span>
+        </button>
+        <button class="nav-item" data-page="track">
+          <svg
+            class="nav-icon"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M3 3l7.07 16.97 2.51-7.39 7.39-2.51L3 3z" />
+            <path d="M13 13l6 6" />
+          </svg>
+          <span>Track</span>
+        </button>
+        <button class="nav-item" data-page="performance">
+          <svg
+            class="nav-icon"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+          </svg>
+          <span>Test</span>
+        </button>
+        <button class="nav-item" data-page="history">
+          <svg
+            class="nav-icon"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+            <line x1="3" y1="9" x2="21" y2="9" />
+            <line x1="9" y1="21" x2="9" y2="9" />
+          </svg>
+          <span>History</span>
+        </button>
+        <button class="nav-item" data-page="settings">
+          <svg
+            class="nav-icon"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="12" cy="12" r="3" />
+            <path
+              d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"
+            />
+          </svg>
+          <span>Settings</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ DETAIL MODAL -->
+    <div id="detail-modal" class="modal-overlay hidden">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3 id="modal-title">Detail Test</h3>
+          <button class="modal-close" id="btn-modal-close">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+        <div class="modal-body" id="modal-body"></div>
+        <div class="modal-footer">
+          <button class="btn-outline" id="btn-modal-export-json">
+            Export JSON
+          </button>
+          <button class="btn-primary" id="btn-modal-close-2">Tutup</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ TOAST -->
+    <div id="toast-container"></div>
+
+    <!-- ═══════════════════════════════════════════ SCRIPTS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="script.js"></script>
+  </body>
+</html>
